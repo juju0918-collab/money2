@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>存款管理工具 - 張雯秋老師</title>
+    <style>
+        body { 
+            font-family: "Microsoft JhengHei", sans-serif; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            padding: 20px; 
+            background-color: #f0f2f5; 
+            min-height: 100vh;
+        }
+        .container { width: 100%; max-width: 420px; flex: 1; }
+        .card { 
+            background: white; 
+            padding: 1.5rem; 
+            border-radius: 20px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+            margin-bottom: 25px; 
+            text-align: center;
+            border-top: 12px solid; 
+            transition: 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        /* --- 顏色設定 --- */
+        .group-1 { border-top-color: #ff4d4d; }
+        .group-1 .total-display { color: #ff4d4d; }
+        .group-1 .add-btn { background-color: #ff4d4d; }
+
+        .group-2 { border-top-color: #ff944d; }
+        .group-2 .total-display { color: #ff944d; }
+        .group-2 .add-btn { background-color: #ff944d; }
+
+        .group-3 { border-top-color: #ffcc00; }
+        .group-3 .total-display { color: #ccaa00; }
+        .group-3 .add-btn { background-color: #ffcc00; color: #555; }
+
+        .group-4 { border-top-color: #2ecc71; }
+        .group-4 .total-display { color: #2ecc71; }
+        .group-4 .add-btn { background-color: #2ecc71; }
+
+        h3 { margin-top: 5px; color: #555; font-size: 1.1rem; }
+        .total-display { font-size: 2.2rem; font-weight: 900; margin: 15px 0; }
+        
+        .input-group { display: flex; gap: 8px; justify-content: center; }
+        input { width: 50%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 1.1rem; }
+        input:focus { outline: none; border-color: #aaa; }
+        
+        button { padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .add-btn { color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .add-btn:active { transform: scale(0.95); }
+        
+        .reset-btn { 
+            margin-top: 15px; 
+            background: none; 
+            color: #ccc; 
+            font-size: 0.8rem; 
+            text-decoration: underline;
+        }
+        .reset-btn:hover { color: #888; }
+
+        /* 頁尾署名與教學資訊 */
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            line-height: 1.8;
+            color: #7f8c8d;
+        }
+        .designer { font-size: 1.1rem; font-weight: bold; color: #555; display: block; }
+        .lesson-info { font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card group-1">
+        <h3>💰 第一組目前存款</h3>
+        <div class="total-display" id="total-1">$ 0</div>
+        <div class="input-group">
+            <input type="number" id="input-1" placeholder="輸入金額">
+            <button class="add-btn" onclick="updateAmount(1)">存入</button>
+        </div>
+        <button class="reset-btn" onclick="resetAmount(1)">歸零</button>
+    </div>
+
+    <div class="card group-2">
+        <h3>💰 第二組目前存款</h3>
+        <div class="total-display" id="total-2">$ 0</div>
+        <div class="input-group">
+            <input type="number" id="input-2" placeholder="輸入金額">
+            <button class="add-btn" onclick="updateAmount(2)">存入</button>
+        </div>
+        <button class="reset-btn" onclick="resetAmount(2)">歸零</button>
+    </div>
+
+    <div class="card group-3">
+        <h3>💰 第三組目前存款</h3>
+        <div class="total-display" id="total-3">$ 0</div>
+        <div class="input-group">
+            <input type="number" id="input-3" placeholder="輸入金額">
+            <button class="add-btn" onclick="updateAmount(3)">存入</button>
+        </div>
+        <button class="reset-btn" onclick="resetAmount(3)">歸零</button>
+    </div>
+
+    <div class="card group-4">
+        <h3>💰 第四組目前存款</h3>
+        <div class="total-display" id="total-4">$ 0</div>
+        <div class="input-group">
+            <input type="number" id="input-4" placeholder="輸入金額">
+            <button class="add-btn" onclick="updateAmount(4)">存入</button>
+        </div>
+        <button class="reset-btn" onclick="resetAmount(4)">歸零</button>
+    </div>
+</div>
+
+<footer>
+    <span class="designer">張雯秋老師設計</span>
+    <span class="lesson-info">配合數學五下分數乘法單元、水果新樂園桌遊</span>
+</footer>
+
+<script>
+    function init() {
+        for (let i = 1; i <= 4; i++) {
+            const saved = localStorage.getItem('savings-v3-' + i) || 0;
+            document.getElementById('total-' + i).innerText = `$ ${parseFloat(saved).toLocaleString()}`;
+        }
+    }
+
+    function updateAmount(id) {
+        const input = document.getElementById('input-' + id);
+        const amount = parseFloat(input.value);
+
+        if (isNaN(amount)) {
+            alert("請輸入有效的數字！");
+            return;
+        }
+
+        let currentTotal = parseFloat(localStorage.getItem('savings-v3-' + id)) || 0;
+        currentTotal += amount;
+
+        localStorage.setItem('savings-v3-' + id, currentTotal);
+        document.getElementById('total-' + id).innerText = `$ ${currentTotal.toLocaleString()}`;
+        input.value = '';
+    }
+
+    function resetAmount(id) {
+        if (confirm("確定要將此組金額歸零嗎？")) {
+            localStorage.setItem('savings-v3-' + id, 0);
+            document.getElementById('total-' + id).innerText = `$ 0`;
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
